@@ -85,5 +85,24 @@ export const routes = [
 
       return res.writeHead(204).end()
     }
+  },
+  {
+    method: 'DELETE',
+    path: buildRoutePath('/tasks/:id'),
+    handler: (req, res) => {
+      const { id } = req.params
+
+      const exists = database.exists('tasks', id)
+
+      if (!exists) {
+        return res.writeHead(400).end(JSON.stringify({
+          error: 'Registro informado não existe.'
+        }))
+      }
+
+      database.delete('tasks', id)
+
+      return res.writeHead(204).end()
+    }
   }
 ]
