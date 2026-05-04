@@ -42,13 +42,48 @@ export const routes = [
         title,
         description,
         completed_at: null,
-        created_at: new Date(),
-        updated_at: new Date(),
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
       }
 
       database.insert('tasks', task)
 
       return res.writeHead(201).end()
+    }
+  },
+  {
+    method: 'PUT',
+    path: buildRoutePath('/tasks/:id'),
+    handler: (req, res) => {
+      const { id } = req.params
+      const { title, description } = req.body ?? {}
+
+      if (!title) {
+        return res.writeHead(400).end(JSON.stringify({
+          error: 'O título é obrigatório.'
+        }))
+      }
+
+      const exists = database.exists('tasks', id)
+
+      if (!exists) {
+        return res.writeHead(400).end(JSON.stringify({
+          error: 'Registro informado não existe.'
+        }))
+      }
+
+      const updatedTask = {
+        title,
+        updated_at: new Date().toISOString(),
+      }
+
+      if (description) {
+        updatedTask.description = description
+      }
+
+      database.update('tasks', id, updatedTask)
+
+      return res.writeHead(204).end()
     }
   }
 ]
